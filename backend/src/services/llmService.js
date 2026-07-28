@@ -1,20 +1,23 @@
 const OpenAI = require("openai");
-
-// ── DeepSeek client (OpenAI-compatible) ────────────────────────────────────
-const deepseek = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com",
-});
-
-// ── Groq client (OpenAI-compatible) ────────────────────────────────────────
-const groq = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-  baseURL: "https://api.groq.com/openai/v1",
-});
-
-// ── Gemini helper (REST via axios – avoids bundling the full SDK) ───────────
 const axios = require("axios");
 
+function getDeepseekClient() {
+  if (!process.env.DEEPSEEK_API_KEY) return null;
+  return new OpenAI({
+    apiKey: process.env.DEEPSEEK_API_KEY,
+    baseURL: process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com",
+  });
+}
+
+function getGroqClient() {
+  if (!process.env.GROQ_API_KEY) return null;
+  return new OpenAI({
+    apiKey: process.env.GROQ_API_KEY,
+    baseURL: "https://api.groq.com/openai/v1",
+  });
+}
+
+// ── Gemini helper (REST via axios – avoids bundling the full SDK) ───────────
 async function geminiChat(prompt) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY not set");
@@ -31,8 +34,8 @@ Analyze the sensor reading below and provide a concise 2-3 sentence insight abou
 
 Machine ID: ${reading.machine_id}
 Status: ${reading.status}
-Failure Probability: ${(reading.failure_probability * 100).toFixed(1)}%
-Anomaly Score: ${(reading.anomaly_score * 100).toFixed(1)}%
+Failure Probability: ${((reading.failure_probability || 0) * 100).toFixed(1)}%
+Anomaly Score: ${((reading.anomaly_score || 0) * 100).toFixed(1)}%
 Temperature: ${reading.temperature_celsius}°C
 Vibration: ${reading.vibration_level} mm/s
 Pressure: ${reading.pressure_psi} PSI
@@ -53,10 +56,11 @@ async function analyzeMachineReading(reading) {
   const prompt = buildPrompt(reading);
 
   // 1. Try DeepSeek
-  if (process.env.DEEPSEEK_API_KEY) {
+  const deepseek = getDeepseekClient();
+  if (deepseek) {
     try {
       const resp = await deepseek.chat.completions.create({
-        model: "deepseek-v4-flash",
+        model: "deepseek-chat",
         messages: [{ role: "user", content: prompt }],
         max_tokens: 256,
         temperature: 0.4,
@@ -68,7 +72,8 @@ async function analyzeMachineReading(reading) {
   }
 
   // 2. Try Groq
-  if (process.env.GROQ_API_KEY) {
+  const groq = getGroqClient();
+  if (groq) {
     try {
       const resp = await groq.chat.completions.create({
         model: "llama-3.1-8b-instant",
@@ -117,7 +122,8 @@ Provide a 2-sentence executive summary of fleet health and the top priority acti
 Respond with ONLY the summary text.`;
 
   // Try Groq first for fleet (faster)
-  if (process.env.GROQ_API_KEY) {
+  const groq = getGroqClient();
+  if (groq) {
     try {
       const resp = await groq.chat.completions.create({
         model: "llama-3.1-8b-instant",
@@ -131,10 +137,11 @@ Respond with ONLY the summary text.`;
     }
   }
 
-  if (process.env.DEEPSEEK_API_KEY) {
+  const deepseek = getDeepseekClient();
+  if (deepseek) {
     try {
       const resp = await deepseek.chat.completions.create({
-        model: "deepseek-v4-flash",
+        model: "deepseek-chat",
         messages: [{ role: "user", content: prompt }],
         max_tokens: 200,
         temperature: 0.3,

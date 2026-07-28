@@ -1,5 +1,5 @@
 function errorHandler(err, req, res, next) {
-  console.error("Unhandled error:", err);
+  console.error("Unhandled error:", err.stack || err.message || err);
 
   const statusCode = err.statusCode || 500;
   const message =
@@ -10,7 +10,7 @@ function errorHandler(err, req, res, next) {
   res.status(statusCode).json({
     error: true,
     message,
-    ...(process.env.NODE_ENV !== "production" && { stack: err.stack }),
+    ...(process.env.NODE_ENV !== "production" && { details: err.details, stack: err.stack }),
   });
 }
 

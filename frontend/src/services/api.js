@@ -5,7 +5,10 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://wpfkrkwrlurjge
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwZmtya3dybHVyamdlc2NiYnR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0MzQzMjEsImV4cCI6MjEwMjAxMDMyMX0.2VZV91vL29ZqL3u8_ONqibjGlwh7BCV7tmF3JdaEDKE";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL:
+    import.meta.env.DEV
+      ? import.meta.env.VITE_API_URL || "/api"
+      : "https://predictive-analysis-dashboard-production-45bd.up.railway.app/api",
   timeout: 20000,
   headers: {
     "Content-Type": "application/json",

@@ -1,6 +1,6 @@
 require("dotenv").config();
 const fs = require("fs");
-const supabase = require("./services/supabase");
+const { supabaseService } = require("./services/supabase");
 
 async function main() {
   const csvPath = "c:\\Users\\User\\Downloads\\sensor_readings.csv";
@@ -87,7 +87,7 @@ async function main() {
       `\r  Inserting batch ${batchNum}/${totalBatches} (${i + batch.length}/${readings.length} rows)...`
     );
 
-    const { error } = await supabase.from("machine_readings").insert(batch);
+    const { error } = await supabaseService.from("machine_readings").insert(batch);
 
     if (error) {
       console.error(`\nBatch ${batchNum} failed: ${error.message}`);

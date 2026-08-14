@@ -24,11 +24,11 @@ router.get(
       const limit = req.query.limit || 20;
       const severity = req.query.severity;
 
-      const cacheKey = `alerts_${page}_${limit}_${severity || "all"}`;
+      const cacheKey = `alerts_${page}_${limit}_${severity || "all"}_${req.user.company_id || "all"}`;
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
 
-      const result = await fetchAlerts({ page, limit, severity });
+      const result = await fetchAlerts({ page, limit, severity, company_id: req.user.company_id });
 
       cache.set(cacheKey, result);
       res.json(result);
@@ -44,7 +44,7 @@ router.get("/recent", async (req, res, next) => {
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const result = await fetchRecentAlerts();
+    const result = await fetchRecentAlerts(req.user.company_id);
 
     cache.set(cacheKey, result, 15);
     res.json(result);

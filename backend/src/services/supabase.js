@@ -1,43 +1,26 @@
 const { createClient } = require("@supabase/supabase-js");
 
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_KEY;
 
-let supabase = null;
+// Create Supabase clients
+// Anon key client - for frontend use (limited by RLS)
+const supabaseAnon = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: { persistSession: false },
+  db: { schema: "public" },
+});
 
-if (!supabaseUrl || !supabaseKey) {
-  console.warn("⚠️ Missing SUPABASE_URL or SUPABASE_ANON_KEY. Backend will operate in fallback data mode.");
-  supabase = {
-    from: () => ({
-      select: () => ({
-        order: () => ({
-          range: async () => ({ data: null, error: new Error("Supabase environment variables not configured"), count: 0 }),
-          limit: async () => ({ data: null, error: new Error("Supabase environment variables not configured") }),
-        }),
-        ilike: () => ({
-          order: () => ({
-            range: async () => ({ data: null, error: new Error("Supabase environment variables not configured"), count: 0 }),
-          }),
-        }),
-        in: () => ({
-          order: () => ({
-            limit: async () => ({ data: null, error: new Error("Supabase environment variables not configured") }),
-          }),
-        }),
-        eq: () => ({
-          order: () => ({
-            limit: async () => ({ data: null, error: new Error("Supabase environment variables not configured") }),
-          }),
-        }),
-      }),
-      insert: async () => ({ data: null, error: new Error("Supabase environment variables not configured") }),
-    }),
-  };
-} else {
-  supabase = createClient(supabaseUrl, supabaseKey, {
-    auth: { persistSession: false },
-    db: { schema: "public" },
-  });
-}
+// Service role key client - for backend use (bypasses RLS)
+const supabaseService = createClient(supabaseUrl, supabaseServiceKey, {
+  auth: { persistSession: false },
+  db: { schema: "public" },
+});
 
-module.exports = supabase;
+module.exports = {
+  supabase: supabaseAnon,  // Default export for frontend/compat
+  supabaseService,         // Service role client for backend operations
+  supabaseUrl,
+  supabaseAnonKey,
+  supabaseServiceKey,
+};

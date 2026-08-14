@@ -14,7 +14,7 @@ router.get("/fleet/summary", async (req, res, next) => {
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const { machines } = await fetchMachineReadings({ limit: 200 });
+    const { machines } = await fetchMachineReadings({ limit: 200, company_id: req.user.company_id });
 
     // Group by machine_id to get the latest reading for each machine
     const latestMap = {};
@@ -50,13 +50,12 @@ router.get(
       const page = req.query.page || 1;
       const limit = req.query.limit || 20;
       const status = req.query.status;
-      const severity = req.query.severity;
 
-      const cacheKey = `machines_${page}_${limit}_${status || "all"}_${severity || "all"}`;
+      const cacheKey = `machines_${page}_${limit}_${status || "all"}_${req.user.company_id || "all"}`;
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
 
-      const result = await fetchMachineReadings({ page, limit, status, severity });
+      const result = await fetchMachineReadings({ page, limit, status, company_id: req.user.company_id });
 
       cache.set(cacheKey, result);
       res.json(result);
@@ -81,7 +80,7 @@ router.get(
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
 
-      const result = await fetchMachineById(id);
+      const result = await fetchMachineById(id, req.user.company_id);
 
       let aiInsight = null;
       try {

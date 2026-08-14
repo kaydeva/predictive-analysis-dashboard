@@ -2,6 +2,9 @@ import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import AnimatedPage from "./components/AnimatedPage";
+import GreetingPage from "./pages/Greeting";
+import AuthPage from "./pages/Auth";
+import DataEntry from "./pages/DataEntry";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const MachineDetails = lazy(() => import("./pages/MachineDetails"));
@@ -19,21 +22,59 @@ function LoadingFallback() {
   );
 }
 
-export default function App() {
+function AppChrome({ children }) {
   return (
     <div className="min-h-screen bg-gray-950">
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/10 via-gray-950 to-gray-950 pointer-events-none" />
       <Navbar />
       <main className="relative z-10 pt-20 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <Suspense fallback={<LoadingFallback />}>
-          <Routes>
-            <Route path="/" element={<AnimatedPage><Dashboard /></AnimatedPage>} />
-            <Route path="/machine/:id" element={<AnimatedPage><MachineDetails /></AnimatedPage>} />
-            <Route path="/alerts" element={<AnimatedPage><AlertsCenter /></AnimatedPage>} />
-            <Route path="/analytics" element={<AnimatedPage><Analytics /></AnimatedPage>} />
-          </Routes>
-        </Suspense>
+        <Suspense fallback={<LoadingFallback />}>{children}</Suspense>
       </main>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Landing / auth / data entry pages (no dashboard chrome) */}
+      <Route path="/" element={<GreetingPage />} />
+      <Route path="/signup" element={<AuthPage />} />
+      <Route path="/data-entry" element={<DataEntry />} />
+
+      {/* Dashboard pages with navbar chrome */}
+      <Route
+        path="/dashboard"
+        element={
+          <AppChrome>
+            <AnimatedPage><Dashboard /></AnimatedPage>
+          </AppChrome>
+        }
+      />
+      <Route
+        path="/machine/:id"
+        element={
+          <AppChrome>
+            <AnimatedPage><MachineDetails /></AnimatedPage>
+          </AppChrome>
+        }
+      />
+      <Route
+        path="/alerts"
+        element={
+          <AppChrome>
+            <AnimatedPage><AlertsCenter /></AnimatedPage>
+          </AppChrome>
+        }
+      />
+      <Route
+        path="/analytics"
+        element={
+          <AppChrome>
+            <AnimatedPage><Analytics /></AnimatedPage>
+          </AppChrome>
+        }
+      />
+    </Routes>
   );
 }

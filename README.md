@@ -12,6 +12,8 @@ Supabase database
 
 AI‑powered insights using Gemini, DeepSeek, and Groq APIs
 
+Custom dashboards generated with AI — describe what you want to monitor and the system builds a tailored dashboard for your machines
+
 Fully responsive UI
 
 Real machine analytics dashboard

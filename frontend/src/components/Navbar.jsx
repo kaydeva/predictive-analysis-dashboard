@@ -1,24 +1,41 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
   Bell,
- BarChart3,
-  Cpu,
+  BarChart3,
   Menu,
   X,
+  LogOut,
+  PlusCircle,
+  Cpu,
 } from "lucide-react";
+import { supabaseClient } from "../services/api";
 
 const navLinks = [
-  { path: "/", label: "Dashboard", icon: Activity },
+  { path: "/dashboard", label: "Dashboard", icon: Activity },
   { path: "/analytics", label: "Analytics", icon: BarChart3 },
   { path: "/alerts", label: "Alerts", icon: Bell },
 ];
 
 export default function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user || null);
+    });
+  }, []);
+
+  const handleSignOut = async () => {
+    await supabaseClient.auth.signOut();
+    navigate("/");
+    window.location.reload();
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50">
@@ -64,6 +81,33 @@ export default function Navbar() {
             })}
           </div>
 
+          <div className="hidden md:flex items-center gap-2">
+            <Link
+              to="/data-entry"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-medium hover:bg-emerald-500/20 transition-all"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Add Machine
+            </Link>
+
+            {user ? (
+              <button
+                onClick={handleSignOut}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 text-sm font-medium hover:text-white hover:bg-white/10 transition-all"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
+            ) : (
+              <Link
+                to="/signup"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 text-sm font-medium hover:text-white hover:bg-white/10 transition-all"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
+
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="md:hidden relative z-50 p-2 text-gray-400 hover:text-white transition-colors"
@@ -101,6 +145,23 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              <Link
+                to="/data-entry"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-400 bg-emerald-500/10"
+              >
+                <PlusCircle className="w-5 h-5" />
+                Add Machine
+              </Link>
+              {user && (
+                <button
+                  onClick={() => { handleSignOut(); setMobileOpen(false); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+                >
+                  <LogOut className="w-5 h-5" />
+                  Sign Out
+                </button>
+              )}
             </div>
           </motion.div>
         )}

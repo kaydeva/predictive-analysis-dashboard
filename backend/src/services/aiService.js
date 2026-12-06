@@ -11,7 +11,8 @@ async function predictFailure(sensorData) {
     return response.data;
   } catch (error) {
     console.error("AI Service error:", error.message);
-    if (error.code === "ECONNREFUSED") {
+    const status = error.response?.status;
+    if (!error.response || status >= 500 || ["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET"].includes(error.code)) {
       console.warn("AI service not available. Using fallback prediction.");
       return fallbackPrediction(sensorData);
     }

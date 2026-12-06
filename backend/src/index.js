@@ -77,6 +77,9 @@ async function optionalAuth(req, res, next) {
 
 const app = express();
 
+// Trust Railway / reverse proxy headers (needed for express-rate-limit X-Forwarded-For)
+app.set("trust proxy", 1);
+
 // Security middleware
 app.use(helmet());
 app.use(compression());

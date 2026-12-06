@@ -8,7 +8,7 @@ const api = axios.create({
   baseURL:
     import.meta.env.DEV
       ? import.meta.env.VITE_API_URL || "/api"
-      : "https://predictive-analysis-dashboard-production-45bd.up.railway.app/api",
+      : "https://predictive-analysis-dashboard-production-a3580302.up.railway.app/api",
   timeout: 20000,
   headers: {
     "Content-Type": "application/json",
